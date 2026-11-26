@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기말 발표 순서 · 토론조 룰렛 — 서울시립대 AI실무활용과 스마트비즈니스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+--ground:#FFFFFF;--surface:#F7F6F5;--surface-2:#F0EEEC;
+--ink:#181818;--ink-2:#3A3735;--muted:#6E6A68;--faint:#A5A09D;
+--line:#E6E3E1;--line-strong:#D6D2CF;
+--accent:#FF5A4F;--accent-ink:#B8352B;--accent-wash:#FFF1EF;--accent-line:#FFD6D1;
+--blue:#2F6FB5;--blue-wash:#EAF2FB;--blue-line:#C9DDF2;
+--green:#2E7D5B;--green-wash:#E6F4EC;--green-line:#CBE8D6;
+--shadow:0 1px 2px rgba(24,24,24,.05),0 8px 24px -12px rgba(24,24,24,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;
+font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.top b{font-size:15px}
+.top span{font-size:12px;color:var(--faint);letter-spacing:.04em}
+.top .sp{margin-left:auto;display:flex;gap:8px}
+.ghost{border:1px solid var(--line);background:var(--ground);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--ink-2)}
+.ghost:hover{border-color:var(--line-strong)}
+.ghost:disabled{opacity:.4;cursor:default}
+main{display:grid;grid-template-columns:minmax(420px,1fr) minmax(520px,1.15fr);gap:28px;padding:22px 24px 30px;max-width:1500px;margin:0 auto}
+@media (max-width:1050px){main{grid-template-columns:1fr}}
+h1{font-size:clamp(24px,2.6vw,34px);margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:14px;margin:0 0 14px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;color:var(--ink-2);background:var(--surface)}
+.chip.c{border-color:var(--accent-line);background:var(--accent-wash);color:var(--accent-ink)}
+.wheelbox{position:relative;width:min(100%,560px);aspect-ratio:1;margin:6px auto 0}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;
+border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--ink);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;
+background:var(--ground);border:3px solid var(--ink);display:grid;place-items:center;text-align:center;font-weight:700;font-size:clamp(13px,1.5vw,18px);line-height:1.25;box-shadow:var(--shadow);z-index:2}
+.hub small{display:block;font-size:.7em;color:var(--muted);font-weight:500}
+.ctrl{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.spin{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px 34px;font-size:19px;font-weight:700;box-shadow:var(--shadow)}
+.spin:disabled{background:var(--line-strong);cursor:default}
+.hint{text-align:center;font-size:12.5px;color:var(--faint);margin-top:8px}
+.win{min-height:64px;margin-top:14px;text-align:center}
+.win .big{display:inline-block;padding:10px 20px;border-radius:12px;background:var(--accent-wash);border:1px solid var(--accent-line);font-size:20px;font-weight:700;color:var(--accent-ink)}
+.win .big small{display:block;font-size:13px;font-weight:500;color:var(--ink-2)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:640px){.board{grid-template-columns:1fr}}
+.day{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.day h2{margin:0;padding:12px 16px;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.day.d1 h2{background:var(--blue-wash);border-bottom:1px solid var(--blue-line)}
+.day.d2 h2{background:var(--green-wash);border-bottom:1px solid var(--green-line)}
+.day h2 small{font-size:12px;color:var(--muted);font-weight:500}
+.row{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);min-height:74px;align-items:center}
+.row:first-of-type{border-top:none}
+.no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;border:2px solid var(--line-strong);color:var(--muted)}
+.d1 .row.filled .no{background:var(--blue);border-color:var(--blue);color:#fff}
+.d2 .row.filled .no{background:var(--green);border-color:var(--green);color:#fff}
+.team{font-weight:700;font-size:16px}
+.topic{font-size:13px;color:var(--ink-2)}
+.empty .team{color:var(--faint);font-weight:500}
+.pair{margin-top:3px;font-size:12px;color:var(--muted)}
+.pair b{color:var(--ink-2);font-weight:600}
+.row.new{animation:pop .9s ease}
+@keyframes pop{0%{background:var(--accent-wash)}100%{background:transparent}}
+.note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6;border-left:3px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 8px 8px 0}
+.note b{color:var(--ink-2)}
+.pool{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.pool span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink-2)}
+.pool span.gone{text-decoration:line-through;color:var(--faint);background:var(--surface)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.row.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>기말 발표 순서 · 토론조 룰렛</b><span>서울시립대 AI실무활용과 스마트비즈니스 · 2026학년도 2학기</span>
+  <div class="sp">
+    <button class="ghost" id="undo">한 칸 되돌리기</button>
+    <button class="ghost" id="reset">처음부터</button>
+    <button class="ghost" id="copy">결과 복사</button>
+    <button class="ghost" id="snd">소리 켬</button>
+    <button class="ghost" id="full">전체 화면</button>
+  </div>
+</div>
+<main>
+  <div>
+    <h1>12팀, 한 팀씩 뽑습니다</h1>
+    <p class="lede">먼저 뽑힌 팀부터 12월 11일 1번 자리를 채웁니다. 7번째부터는 12월 18일 자리로 넘어갑니다.</p>
+    <div class="rules">
+      <span class="chip c">1~6번 → 12/11(금)</span><span class="chip c">7~12번 → 12/18(금)</span>
+      <span class="chip">같은 순번끼리 토론조</span><span class="chip">팀당 25분 슬롯</span><span class="chip">제출은 모두 12/10(목) 23:59</span>
+    </div>
+    <div class="wheelbox">
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas id="wheel" width="1120" height="1120" aria-label="룰렛 원판"></canvas>
+      <div class="hub" id="hub">다음<br>1번<small>12/11</small></div>
+    </div>
+    <div class="ctrl"><button class="spin" id="spin">돌리기</button></div>
+    <div class="hint">스페이스바로도 돌릴 수 있습니다 · 결과는 이 브라우저에 저장돼 새로고침해도 남습니다</div>
+    <div class="win" id="win" aria-live="polite"></div>
+  </div>
+  <div>
+    <div class="board" id="board"></div>
+    <div class="note">
+      <b>토론조</b> — 12/11의 1번 팀은 12/18의 1번 팀(전체 7번째)이 토론조로 맡고, 12/18에는 그 반대가 됩니다. 그래서 <b>12팀 모두 토론조를 한 번씩</b> 하고, 같은 날 발표와 토론이 겹치지 않습니다.<br>
+      <b>토론조가 하는 일</b> — 발표 전날 올라온 자료를 미리 읽고 와서 질문합니다. 질문 전에 이름을 말합니다(토론 가산은 개인별). AI로 뽑은 질문 말고 솔직한 궁금증으로.<br>
+      <b>참고 시각</b> — 10:05 시작, 팀당 25분 기준(휴식 미포함). 실제 진행에 따라 달라집니다.
+    </div>
+    <div class="pool" id="pool"></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const TEAMS=[
+ ["1조","캠퍼스·자취 생활권 지도"],["2조","카페 빈자리 찾기"],["3조","PDF 대신 숏폼 보는 순간"],
+ ["4조","옷 최저가·구매 시점"],["5조","팀플 첫 회의 킥오프"],["6조","증권 포트폴리오 평가"],
+ ["7조","자취방 보증금 공제"],["8조","시험공부 학습 게임"],["9조","냉장고 재료로 요리 추천"],
+ ["10조","단톡방 약속 잡기"],["11조","축의금 문화"],["12조","AI 리뷰 관리"]];
+const COLORS=["#FF8A80","#FFD180","#A5D6A7","#90CAF9","#CE93D8","#FFAB91","#80CBC4","#F48FB1","#B0BEC5","#FFF59D","#9FA8DA","#C5E1A5"];
+const KEY="uos-roulette-2026-2";
+let order=[];
+try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v))order=v.filter(i=>Number.isInteger(i)&&i>=0&&i<12)}catch(e){}
+let rot=0,spinning=false,sound=true,actx=null;
+const cv=document.getElementById("wheel"),ctx=cv.getContext("2d");
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(order))}catch(e){}}
+function remaining(){return TEAMS.map((t,i)=>i).filter(i=>!order.includes(i))}
+const TIMES=["10:05","10:30","10:55","11:20","11:45","12:10"];
+function draw(){
+  const rem=remaining(),n=rem.length,W=cv.width,R=W/2-14,c=W/2;
+  ctx.clearRect(0,0,W,W);
+  ctx.save();ctx.translate(c,c);
+  ctx.beginPath();ctx.arc(0,0,R+8,0,Math.PI*2);ctx.fillStyle="#181818";ctx.fill();
+  if(n===0){ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle="#F7F6F5";ctx.fill();ctx.restore();return}
+  const seg=Math.PI*2/n;
+  for(let k=0;k<n;k++){
+    const a0=rot+k*seg-Math.PI/2,a1=a0+seg,i=rem[k];
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=COLORS[i];ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.save();ctx.rotate(a0+seg/2);ctx.textAlign="right";ctx.fillStyle="#181818";
+    const fs=n>8?34:n>4?40:46;
+    ctx.font="700 "+fs+"px 'IBM Plex Sans KR','Malgun Gothic',sans-serif";
+    ctx.fillText(TEAMS[i][0],R-28,fs*0.35);
+    if(n<=8){ctx.font="500 "+Math.round(fs*0.52)+"px 'IBM Plex Sans KR','Malgun Gothic',sans-serif";ctx.fillStyle="#3A3735";
+      let t=TEAMS[i][1];if(t.length>11)t=t.slice(0,10)+"…";ctx.fillText(t,R-28,fs*0.35+fs*0.75)}
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function board(highlight){
+  let h="";
+  [[0,"d1","12월 11일(금)","발표 ①"],[6,"d2","12월 18일(금)","발표 ②"]].forEach(([off,cls,date,lab])=>{
+    h+=`<div class="day ${cls}"><h2>${date}<small>${lab} · 6팀</small></h2>`;
+    for(let k=0;k<6;k++){
+      const pos=off+k,ti=order[pos],pi=order[pos<6?pos+6:pos-6];
+      const filled=ti!==undefined;
+      h+=`<div class="row ${filled?"filled":"empty"} ${highlight===pos?"new":""}"><div class="no">${k+1}</div><div>`;
+      if(filled){h+=`<div class="team">${TEAMS[ti][0]}</div><div class="topic">${TEAMS[ti][1]}</div>`}
+      else{h+=`<div class="team">아직 뽑지 않음</div>`}
+      h+=`<div class="pair">토론조: <b>${pi!==undefined?TEAMS[pi][0]:"—"}</b> · 참고 ${TIMES[k]}</div></div></div>`;
+    }
+    h+="</div>";
+  });
+  $("board").innerHTML=h;
+  $("pool").innerHTML=TEAMS.map((t,i)=>`<span class="${order.includes(i)?"gone":""}">${t[0]}</span>`).join("");
+  const nxt=order.length;
+  $("hub").innerHTML=nxt<12?`다음<br>${nxt%6+1}번<small>${nxt<6?"12/11":"12/18"}</small>`:"완료<small>12팀</small>";
+  $("spin").disabled=spinning||nxt>=12;
+  $("spin").textContent=nxt===11?"마지막 팀 정하기":"돌리기";
+  $("undo").disabled=spinning||nxt===0;
+}
+function tick(){
+  if(!sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=880;
+    g.gain.setValueAtTime(.05,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.05);
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.06)}catch(e){}
+}
+function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}
+function spin(){
+  if(spinning)return;const rem=remaining();if(!rem.length)return;
+  if(rem.length===1){finish(rem[0]);return}
+  spinning=true;board();
+  const n=rem.length,seg=Math.PI*2/n,k=Math.floor(rnd()*n);
+  const within=(0.18+rnd()*0.64)*seg;
+  // 포인터(위쪽) 아래에 k번째 칸이 오도록: rot + k*seg + within ≡ 0 (mod 2π)
+  let target=-(k*seg+within);
+  const base=rot-((rot%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  target=base+((target%(Math.PI*2))+Math.PI*2)%(Math.PI*2)+Math.PI*2*(5+Math.floor(rnd()*3));
+  if(target<rot)target+=Math.PI*2;
+  const start=rot,dist=target-start,dur=4200+rnd()*1200,t0=performance.now();
+  let lastSeg=Math.floor(start/seg);
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function step(now){
+    const p=reduce?1:Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);
+    rot=start+dist*e;draw();
+    const s=Math.floor(rot/seg);if(s!==lastSeg){lastSeg=s;tick()}
+    if(p<1)requestAnimationFrame(step);else{spinning=false;finish(rem[k])}
+  }
+  requestAnimationFrame(step);
+}
+function finish(ti){
+  order.push(ti);save();
+  const pos=order.length-1;
+  $("win").innerHTML=`<span class="big">${TEAMS[ti][0]} — ${pos<6?"12월 11일":"12월 18일"} ${pos%6+1}번<small>${TEAMS[ti][1]}</small></span>`;
+  rot=rot%(Math.PI*2);draw();board(pos);
+  if(order.length===12)toast("12팀 순서가 모두 정해졌습니다. '결과 복사'로 공지에 붙이세요.");
+}
+function text(){
+  let s="[기말 발표 순서 · 토론조]\n";
+  [[0,"12월 11일(금)"],[6,"12월 18일(금)"]].forEach(([off,d])=>{
+    s+="\n"+d+"\n";
+    for(let k=0;k<6;k++){const t=order[off+k],p=order[off<6?off+k+6:off+k-6];
+      s+=`${k+1}번 ${t!==undefined?TEAMS[t][0]+" ("+TEAMS[t][1]+")":"—"} / 토론조 ${p!==undefined?TEAMS[p][0]:"—"}\n`}
+  });
+  return s+"\n제출: 모든 팀 12월 10일(목) 23:59 · 팀당 25분 슬롯 · 토론조는 같은 순번끼리";
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2600)}
+$("spin").onclick=spin;
+$("undo").onclick=()=>{if(spinning||!order.length)return;order.pop();save();$("win").innerHTML="";draw();board()};
+$("reset").onclick=()=>{if(spinning)return;if(!order.length||confirmReset()){order=[];save();$("win").innerHTML="";draw();board()}};
+let armed=false;function confirmReset(){if(armed){armed=false;$("reset").textContent="처음부터";return true}armed=true;$("reset").textContent="한 번 더 누르면 지움";setTimeout(()=>{armed=false;$("reset").textContent="처음부터"},3000);return false}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text());toast("결과를 복사했습니다")}catch(e){const ta=document.createElement("textarea");ta.value=text();document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("결과를 복사했습니다")}catch(_){toast("복사하지 못했습니다")}ta.remove()}};
+$("snd").onclick=()=>{sound=!sound;$("snd").textContent=sound?"소리 켬":"소리 끔"};
+$("full").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();spin()}});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+draw();board();
+if(order.length){$("win").innerHTML=`<span class="big">이어서 뽑습니다<small>이미 ${order.length}팀이 정해져 있습니다</small></span>`}
+})();
+</script>
+</body>
